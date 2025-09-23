@@ -1,0 +1,27 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.Wellnessv2" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/matcha_green</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/matcha_green</item>
+        <item name="colorOnSecondary">@color/white</item>
+
+        <item name="android:colorBackground">@color/stone_gray</item>
+        <item name="android:textColor">@color/charcoal</item>
+
+        <item name="android:statusBarColor">@color/stone_gray</item>
+        <item name="android:windowLightStatusBar">true</item>
+
+    </style>
+
+
+    <style name="Theme.Wellnessv2" parent="Base.Theme.Wellnessv2" />
+    <style name="EmojiStyle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">34sp</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+    </style>
+
+</resources>

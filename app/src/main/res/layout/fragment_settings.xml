@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    tools:context=".SettingsFragment">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Hydration Reminder"
+        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"/>
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switch_hydration_reminder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:minHeight="48dp"
+        android:text="Enable Drink Water Reminders"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="Remind me every:"
+        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"/>
+
+    <RadioGroup
+        android:id="@+id/radiogroup_interval"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp">
+
+        <RadioButton
+            android:id="@+id/radio_1_hour"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="1 Hour"/>
+
+        <RadioButton
+            android:id="@+id/radio_2_hours"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="2 Hours"/>
+
+        <RadioButton
+            android:id="@+id/radio_4_hours"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="4 Hours"/>
+    </RadioGroup>
+
+</LinearLayout>
