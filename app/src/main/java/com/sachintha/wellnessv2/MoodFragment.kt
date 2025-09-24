@@ -23,7 +23,6 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.text.SimpleDateFormat
 import java.util.*
-import java.util.concurrent.TimeUnit
 
 class MoodFragment : Fragment() {
 
@@ -49,18 +48,15 @@ class MoodFragment : Fragment() {
         loadMoodEntries()
         setupRecyclerView(view)
         setupClickListeners(view)
-        setupChart() // New function call
+        setupChart()
     }
 
     private fun setupChart() {
-        // 1. Process data for the last 7 days
         val calendar = Calendar.getInstance()
         val sevenDaysAgo = calendar.apply { add(Calendar.DAY_OF_YEAR, -6) }.timeInMillis
         val recentEntries = moodEntryList.filter { it.timestamp >= sevenDaysAgo }
 
-        // Group entries by day and calculate average mood
         val entriesByDay = recentEntries.groupBy {
-            // Normalize timestamp to the start of the day
             val cal = Calendar.getInstance().apply { timeInMillis = it.timestamp }
             cal.set(Calendar.HOUR_OF_DAY, 0)
             cal.set(Calendar.MINUTE, 0)
@@ -68,7 +64,6 @@ class MoodFragment : Fragment() {
             cal.set(Calendar.MILLISECOND, 0)
             cal.timeInMillis
         }.mapValues { (_, entries) ->
-            // Convert emoji to a score (5=happy, 1=anxious) and average it
             entries.map {
                 when (it.emoji) {
                     "😊" -> 5f
@@ -81,10 +76,9 @@ class MoodFragment : Fragment() {
             }.average().toFloat()
         }
 
-        // 2. Create BarEntries for the chart
         val barEntries = ArrayList<BarEntry>()
         val dayLabels = ArrayList<String>()
-        val sdf = SimpleDateFormat("EEE", Locale.getDefault()) // Format for day of the week (e.g., "Mon")
+        val sdf = SimpleDateFormat("EEE", Locale.getDefault())
 
         for (i in 0..6) {
             val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -i) }
@@ -94,19 +88,17 @@ class MoodFragment : Fragment() {
             cal.set(Calendar.MILLISECOND, 0)
             val dayTimestamp = cal.timeInMillis
 
-            val moodScore = entriesByDay[dayTimestamp] ?: 0f // Default to 0 if no entry for that day
-            barEntries.add(BarEntry(6f - i, moodScore)) // Add entries from left to right (oldest to newest)
+            val moodScore = entriesByDay[dayTimestamp] ?: 0f
+            barEntries.add(BarEntry(6f - i, moodScore))
             dayLabels.add(sdf.format(cal.time))
         }
-        dayLabels.reverse() // Reverse to match chart entry order
+        dayLabels.reverse()
 
-        // 3. Configure the DataSet
         val barDataSet = BarDataSet(barEntries, "Weekly Mood Trend")
         barDataSet.color = ContextCompat.getColor(requireContext(), R.color.matcha_green)
         barDataSet.valueTextColor = ContextCompat.getColor(requireContext(), R.color.charcoal)
         barDataSet.valueTextSize = 12f
 
-        // 4. Configure the Chart
         moodChart.data = BarData(barDataSet)
         moodChart.description.isEnabled = false
         moodChart.legend.isEnabled = false
@@ -114,20 +106,17 @@ class MoodFragment : Fragment() {
         moodChart.setPinchZoom(false)
         moodChart.setDrawGridBackground(false)
 
-        // Configure X-Axis (Day Labels)
         val xAxis = moodChart.xAxis
         xAxis.position = XAxis.XAxisPosition.BOTTOM
         xAxis.setDrawGridLines(false)
         xAxis.valueFormatter = IndexAxisValueFormatter(dayLabels)
         xAxis.granularity = 1f
 
-        // Configure Y-Axis
         moodChart.axisRight.isEnabled = false
         moodChart.axisLeft.axisMinimum = 0f
         moodChart.axisLeft.axisMaximum = 5f
         moodChart.axisLeft.setDrawGridLines(false)
 
-        // Refresh the chart
         moodChart.invalidate()
     }
 
@@ -181,7 +170,7 @@ class MoodFragment : Fragment() {
             moodEntryList.add(0, newEntry)
             saveMoodEntries()
             moodEntryAdapter.notifyItemInserted(0)
-            setupChart() // Refresh chart after adding a new mood
+            setupChart()
 
             noteEditText.text.clear()
             selectedEmojiView?.setBackgroundColor(Color.TRANSPARENT)

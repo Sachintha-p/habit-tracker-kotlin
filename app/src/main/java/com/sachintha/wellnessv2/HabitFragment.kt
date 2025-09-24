@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
@@ -19,6 +20,9 @@ class HabitFragment : Fragment() {
     private val habitList = mutableListOf<Habit>()
     private val gson = Gson()
 
+    private lateinit var recyclerView: RecyclerView
+    private lateinit var emptyStateView: LinearLayout
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -29,23 +33,37 @@ class HabitFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Load saved habits and set up the RecyclerView and FAB
+        recyclerView = view.findViewById(R.id.recycler_view_habits)
+        emptyStateView = view.findViewById(R.id.empty_state_view)
+
         loadHabits()
-        setupRecyclerView(view)
+        setupRecyclerView()
         setupFab(view)
+        checkEmptyState()
     }
 
-    private fun setupRecyclerView(view: View) {
-        val recyclerViewHabits = view.findViewById<RecyclerView>(R.id.recycler_view_habits)
-        // We create the adapter with our (now loaded) habitList
-        habitAdapter = HabitAdapter(habitList)
-        recyclerViewHabits.adapter = habitAdapter
+    private fun setupRecyclerView() {
+        habitAdapter = HabitAdapter(habitList) { habitToUpdate ->
+            // This code runs when a checkbox is clicked in the adapter
+            saveHabits() // Save the updated list
+        }
+        recyclerView.adapter = habitAdapter
     }
 
     private fun setupFab(view: View) {
         val fab = view.findViewById<FloatingActionButton>(R.id.fab_add_habit)
         fab.setOnClickListener {
             showAddHabitDialog()
+        }
+    }
+
+    private fun checkEmptyState() {
+        if (habitList.isEmpty()) {
+            emptyStateView.visibility = View.VISIBLE
+            recyclerView.visibility = View.GONE
+        } else {
+            emptyStateView.visibility = View.GONE
+            recyclerView.visibility = View.VISIBLE
         }
     }
 
@@ -59,11 +77,11 @@ class HabitFragment : Fragment() {
             .setPositiveButton("Add") { dialog, _ ->
                 val habitName = editText.text.toString()
                 if (habitName.isNotBlank()) {
-                    // Create a new habit with a unique ID based on the current time
                     val newHabit = Habit(id = System.currentTimeMillis(), name = habitName)
                     habitList.add(newHabit)
                     saveHabits()
                     habitAdapter.notifyItemInserted(habitList.size - 1)
+                    checkEmptyState() // Re-check the empty state
                 }
                 dialog.dismiss()
             }
@@ -73,25 +91,18 @@ class HabitFragment : Fragment() {
     }
 
     private fun saveHabits() {
-        // Get SharedPreferences instance
         val sharedPreferences = requireActivity().getSharedPreferences("WellnessAppPrefs", Context.MODE_PRIVATE)
-        // Convert the list to a JSON string
         val habitsJson = gson.toJson(habitList)
-        // Save the JSON string
         sharedPreferences.edit().putString("habits_list", habitsJson).apply()
     }
 
     private fun loadHabits() {
         val sharedPreferences = requireActivity().getSharedPreferences("WellnessAppPrefs", Context.MODE_PRIVATE)
-        // Retrieve the JSON string, defaulting to null if not found
         val habitsJson = sharedPreferences.getString("habits_list", null)
 
         if (habitsJson != null) {
-            // Define the type of the list we expect to get back from the JSON
             val type = object : TypeToken<MutableList<Habit>>() {}.type
-            // Convert the JSON string back to a list of Habit objects
             val savedHabits: MutableList<Habit> = gson.fromJson(habitsJson, type)
-            // Clear the current list and add all the loaded habits
             habitList.clear()
             habitList.addAll(savedHabits)
         }
