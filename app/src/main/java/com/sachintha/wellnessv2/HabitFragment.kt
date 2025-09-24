@@ -14,7 +14,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 
-class HabitFragment : Fragment() {
+class HabitFragment : Fragment(), HabitAdapter.OnHabitActionsListener {
 
     private lateinit var habitAdapter: HabitAdapter
     private val habitList = mutableListOf<Habit>()
@@ -43,10 +43,8 @@ class HabitFragment : Fragment() {
     }
 
     private fun setupRecyclerView() {
-        habitAdapter = HabitAdapter(habitList) { habitToUpdate ->
-            // This code runs when a checkbox is clicked in the adapter
-            saveHabits() // Save the updated list
-        }
+        // The fragment implements the listener interface, so we pass 'this'
+        habitAdapter = HabitAdapter(habitList, this)
         recyclerView.adapter = habitAdapter
     }
 
@@ -74,16 +72,38 @@ class HabitFragment : Fragment() {
         AlertDialog.Builder(requireContext())
             .setTitle("New Habit")
             .setView(editText)
-            .setPositiveButton("Add") { dialog, _ ->
+            .setPositiveButton("Add") { _, _ ->
                 val habitName = editText.text.toString()
                 if (habitName.isNotBlank()) {
                     val newHabit = Habit(id = System.currentTimeMillis(), name = habitName)
                     habitList.add(newHabit)
                     saveHabits()
                     habitAdapter.notifyItemInserted(habitList.size - 1)
-                    checkEmptyState() // Re-check the empty state
+                    checkEmptyState()
                 }
-                dialog.dismiss()
+            }
+            .setNegativeButton("Cancel", null)
+            .create()
+            .show()
+    }
+
+    private fun showEditHabitDialog(habit: Habit) {
+        val editText = EditText(requireContext())
+        editText.setText(habit.name) // Pre-fill with the current name
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Edit Habit")
+            .setView(editText)
+            .setPositiveButton("Save") { _, _ ->
+                val newHabitName = editText.text.toString()
+                if (newHabitName.isNotBlank()) {
+                    val position = habitList.indexOf(habit)
+                    if (position != -1) {
+                        habitList[position].name = newHabitName
+                        saveHabits()
+                        habitAdapter.notifyItemChanged(position)
+                    }
+                }
             }
             .setNegativeButton("Cancel", null)
             .create()
@@ -105,6 +125,30 @@ class HabitFragment : Fragment() {
             val savedHabits: MutableList<Habit> = gson.fromJson(habitsJson, type)
             habitList.clear()
             habitList.addAll(savedHabits)
+        }
+    }
+
+    // --- IMPLEMENTING THE LISTENER INTERFACE FROM THE ADAPTER ---
+    override fun onHabitChecked(habit: Habit, isChecked: Boolean) {
+        val position = habitList.indexOf(habit)
+        if (position != -1) {
+            habitList[position].isCompleted = isChecked
+            saveHabits()
+            // The adapter already handles redrawing the item for the strikethrough effect
+        }
+    }
+
+    override fun onEditHabit(habit: Habit) {
+        showEditHabitDialog(habit)
+    }
+
+    override fun onDeleteHabit(habit: Habit) {
+        val position = habitList.indexOf(habit)
+        if (position != -1) {
+            habitList.removeAt(position)
+            saveHabits()
+            habitAdapter.notifyItemRemoved(position)
+            checkEmptyState()
         }
     }
 }
