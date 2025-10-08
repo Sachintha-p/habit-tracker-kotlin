@@ -3,17 +3,17 @@
 
     <item
         android:id="@+id/habitFragment"
-        android:icon="@android:drawable/ic_menu_edit"
+        android:icon="@drawable/ic_habits_color"
         android:title="Habits" />
 
     <item
         android:id="@+id/moodFragment"
-        android:icon="@android:drawable/ic_menu_gallery"
+        android:icon="@drawable/ic_mood_color"
         android:title="Mood" />
 
     <item
         android:id="@+id/settingsFragment"
-        android:icon="@android:drawable/ic_menu_manage"
+        android:icon="@drawable/ic_settings_color"
         android:title="Settings" />
 
 </menu>

@@ -15,8 +15,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.google.android.material.materialswitch.MaterialSwitch
 import java.util.concurrent.TimeUnit
@@ -58,6 +57,10 @@ class SettingsFragment : Fragment() {
 
     private fun setupListeners() {
         reminderSwitch.setOnCheckedChangeListener { _, isChecked ->
+            for (i in 0 until intervalRadioGroup.childCount) {
+                (intervalRadioGroup.getChildAt(i) as RadioButton).isEnabled = isChecked
+            }
+
             if (isChecked) {
                 checkAndRequestPermission()
             } else {
@@ -100,19 +103,18 @@ class SettingsFragment : Fragment() {
         val workTag = "hydration_reminder_work"
 
         if (enable) {
-            val selectedInterval = getSelectedInterval()
-            val periodicWorkRequest = PeriodicWorkRequestBuilder<HydrationWorker>(
-                selectedInterval, TimeUnit.HOURS
-            ).build()
+            // --- TEMPORARY TEST CODE ---
+            // This creates a one-time request that will run after 10 seconds.
+            val oneTimeWorkRequest = OneTimeWorkRequestBuilder<HydrationWorker>()
+                .setInitialDelay(10, TimeUnit.SECONDS)
+                .build()
 
-            workManager.enqueueUniquePeriodicWork(
-                workTag,
-                ExistingPeriodicWorkPolicy.REPLACE,
-                periodicWorkRequest
-            )
-            Toast.makeText(requireContext(), "Reminders enabled for every $selectedInterval hour(s).", Toast.LENGTH_SHORT).show()
+            workManager.enqueue(oneTimeWorkRequest)
+            Toast.makeText(requireContext(), "Notification test scheduled in 10 seconds.", Toast.LENGTH_SHORT).show()
+            // -------------------------
         } else {
-            workManager.cancelUniqueWork(workTag)
+            // This will cancel both periodic and one-time work requests.
+            workManager.cancelAllWork()
             Toast.makeText(requireContext(), "Reminders disabled.", Toast.LENGTH_SHORT).show()
         }
     }
