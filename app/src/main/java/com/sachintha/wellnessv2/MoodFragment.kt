@@ -1,15 +1,10 @@
 package com.sachintha.wellnessv2
 
 import android.content.Context
-import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
-import android.widget.EditText
-import android.widget.TextView
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
@@ -19,6 +14,7 @@ import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.text.SimpleDateFormat
@@ -29,8 +25,6 @@ class MoodFragment : Fragment() {
     private lateinit var moodEntryAdapter: MoodEntryAdapter
     private val moodEntryList = mutableListOf<MoodEntry>()
     private val gson = Gson()
-    private var selectedEmoji: String? = null
-    private var selectedEmojiView: TextView? = null
     private lateinit var moodChart: BarChart
 
     override fun onCreateView(
@@ -44,13 +38,37 @@ class MoodFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         moodChart = view.findViewById(R.id.mood_chart)
-
         loadMoodEntries()
         setupRecyclerView(view)
-        setupClickListeners(view)
         setupChart()
+
+        // Set up the new Floating Action Button
+        view.findViewById<FloatingActionButton>(R.id.fab_add_mood).setOnClickListener {
+            showAddMoodBottomSheet()
+        }
     }
 
+    private fun showAddMoodBottomSheet() {
+        val bottomSheet = AddMoodBottomSheet()
+        // Listen for when a new mood is saved from the bottom sheet
+        bottomSheet.onSave = { newEntry ->
+            moodEntryList.add(0, newEntry) // Add to top of list
+            moodEntryList.sortByDescending { it.timestamp } // Re-sort to be safe
+            saveMoodEntries()
+            moodEntryAdapter.notifyItemInserted(0)
+            setupChart() // Refresh the chart with the new data
+        }
+        bottomSheet.show(childFragmentManager, "AddMoodBottomSheet")
+    }
+
+    private fun setupRecyclerView(view: View) {
+        val recyclerViewMoods = view.findViewById<RecyclerView>(R.id.recycler_view_moods)
+        moodEntryList.sortByDescending { it.timestamp }
+        moodEntryAdapter = MoodEntryAdapter(moodEntryList)
+        recyclerViewMoods.adapter = moodEntryAdapter
+    }
+
+    // The chart, save, and load functions remain the same as before
     private fun setupChart() {
         val calendar = Calendar.getInstance()
         val sevenDaysAgo = calendar.apply { add(Calendar.DAY_OF_YEAR, -6) }.timeInMillis
@@ -66,12 +84,7 @@ class MoodFragment : Fragment() {
         }.mapValues { (_, entries) ->
             entries.map {
                 when (it.emoji) {
-                    "😊" -> 5f
-                    "😌" -> 4f
-                    "😐" -> 3f
-                    "😔" -> 2f
-                    "😟" -> 1f
-                    else -> 0f
+                    "😊" -> 5f; "😌" -> 4f; "😐" -> 3f; "😔" -> 2f; "😟" -> 1f; else -> 0f
                 }
             }.average().toFloat()
         }
@@ -82,10 +95,7 @@ class MoodFragment : Fragment() {
 
         for (i in 0..6) {
             val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -i) }
-            cal.set(Calendar.HOUR_OF_DAY, 0)
-            cal.set(Calendar.MINUTE, 0)
-            cal.set(Calendar.SECOND, 0)
-            cal.set(Calendar.MILLISECOND, 0)
+            cal.set(Calendar.HOUR_OF_DAY, 0); cal.set(Calendar.MINUTE, 0); cal.set(Calendar.SECOND, 0); cal.set(Calendar.MILLISECOND, 0)
             val dayTimestamp = cal.timeInMillis
 
             val moodScore = entriesByDay[dayTimestamp] ?: 0f
@@ -118,65 +128,6 @@ class MoodFragment : Fragment() {
         moodChart.axisLeft.setDrawGridLines(false)
 
         moodChart.invalidate()
-    }
-
-    private fun setupRecyclerView(view: View) {
-        val recyclerViewMoods = view.findViewById<RecyclerView>(R.id.recycler_view_moods)
-        moodEntryList.sortByDescending { it.timestamp }
-        moodEntryAdapter = MoodEntryAdapter(moodEntryList)
-        recyclerViewMoods.adapter = moodEntryAdapter
-    }
-
-    private fun setupClickListeners(view: View) {
-        val emojiHappy = view.findViewById<TextView>(R.id.emoji_happy)
-        val emojiCalm = view.findViewById<TextView>(R.id.emoji_calm)
-        val emojiNeutral = view.findViewById<TextView>(R.id.emoji_neutral)
-        val emojiSad = view.findViewById<TextView>(R.id.emoji_sad)
-        val emojiAnxious = view.findViewById<TextView>(R.id.emoji_anxious)
-        val noteEditText = view.findViewById<EditText>(R.id.edittext_note)
-        val saveButton = view.findViewById<Button>(R.id.button_save_mood)
-
-        emojiHappy.text = "😊"
-        emojiCalm.text = "😌"
-        emojiNeutral.text = "😐"
-        emojiSad.text = "😔"
-        emojiAnxious.text = "😟"
-
-        val emojiViews = listOf(emojiHappy, emojiCalm, emojiNeutral, emojiSad, emojiAnxious)
-
-        emojiViews.forEach { emojiView ->
-            emojiView.setOnClickListener {
-                selectedEmojiView?.setBackgroundColor(Color.TRANSPARENT)
-                selectedEmoji = emojiView.text.toString()
-                selectedEmojiView = emojiView
-                emojiView.setBackgroundColor(Color.LTGRAY)
-            }
-        }
-
-        saveButton.setOnClickListener {
-            if (selectedEmoji == null) {
-                Toast.makeText(requireContext(), "Please select a mood", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            val note = noteEditText.text.toString()
-            val newEntry = MoodEntry(
-                id = System.currentTimeMillis(),
-                emoji = selectedEmoji!!,
-                timestamp = System.currentTimeMillis(),
-                note = note
-            )
-
-            moodEntryList.add(0, newEntry)
-            saveMoodEntries()
-            moodEntryAdapter.notifyItemInserted(0)
-            setupChart()
-
-            noteEditText.text.clear()
-            selectedEmojiView?.setBackgroundColor(Color.TRANSPARENT)
-            selectedEmoji = null
-            selectedEmojiView = null
-        }
     }
 
     private fun saveMoodEntries() {

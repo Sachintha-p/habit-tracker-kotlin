@@ -15,17 +15,17 @@ class OnboardingAdapter(fragmentActivity: FragmentActivity) : FragmentStateAdapt
             0 -> OnboardingPageFragment.newInstance(
                 "Track Daily Habits",
                 "Easily add, edit, and track your wellness goals each day to build a consistent routine.",
-                R.drawable.ic_launcher_foreground // TODO: Replace with a real icon
+                R.drawable.one // Changed from placeholder
             )
             1 -> OnboardingPageFragment.newInstance(
                 "Log Your Mood",
                 "Keep a journal of your daily moods with a simple emoji selector to see your trends over time.",
-                R.drawable.ic_launcher_foreground // TODO: Replace with a real icon
+                R.drawable.three // Changed from placeholder
             )
             2 -> OnboardingPageFragment.newInstance(
                 "Stay Hydrated",
                 "Set custom reminders to drink water throughout the day and stay on top of your hydration goals.",
-                R.drawable.ic_launcher_foreground // TODO: Replace with a real icon
+                R.drawable.two // Changed from placeholder
             )
             else -> throw IllegalStateException("Invalid position")
         }
