@@ -18,25 +18,27 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <TextView
-            android:id="@+id/text_title_habits"
+            android:id="@+id/text_greeting"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginTop="24dp"
-            android:text="Today\'s Habits"
             android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
             android:textColor="@android:color/white"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Good Evening!" />
 
-        <View
-            android:id="@+id/title_accent_bar"
-            android:layout_width="72dp"
-            android:layout_height="4dp"
-            android:layout_marginTop="8dp"
-            android:background="@android:color/white"
-            app:layout_constraintStart_toStartOf="@+id/text_title_habits"
-            app:layout_constraintTop_toBottomOf="@+id/text_title_habits" />
+        <TextView
+            android:id="@+id/text_subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Here are your habits for today."
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:textColor="@android:color/white"
+            app:layout_constraintStart_toStartOf="@+id/text_greeting"
+            app:layout_constraintTop_toBottomOf="@+id/text_greeting" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
