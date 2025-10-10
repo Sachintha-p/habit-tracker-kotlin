@@ -47,7 +47,6 @@ class HabitFragment : Fragment(), HabitAdapter.OnHabitActionsListener {
         checkEmptyState()
     }
 
-    // NEW FUNCTION to set the greeting based on the time of day
     private fun setGreeting() {
         val calendar = Calendar.getInstance()
         val hour = calendar.get(Calendar.HOUR_OF_DAY)

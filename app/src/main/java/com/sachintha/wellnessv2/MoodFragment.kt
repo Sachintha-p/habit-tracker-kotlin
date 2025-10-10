@@ -42,7 +42,6 @@ class MoodFragment : Fragment() {
         setupRecyclerView(view)
         setupChart()
 
-        // Set up the new Floating Action Button
         view.findViewById<FloatingActionButton>(R.id.fab_add_mood).setOnClickListener {
             showAddMoodBottomSheet()
         }
@@ -52,8 +51,8 @@ class MoodFragment : Fragment() {
         val bottomSheet = AddMoodBottomSheet()
         // Listen for when a new mood is saved from the bottom sheet
         bottomSheet.onSave = { newEntry ->
-            moodEntryList.add(0, newEntry) // Add to top of list
-            moodEntryList.sortByDescending { it.timestamp } // Re-sort to be safe
+            moodEntryList.add(0, newEntry)
+            moodEntryList.sortByDescending { it.timestamp }
             saveMoodEntries()
             moodEntryAdapter.notifyItemInserted(0)
             setupChart() // Refresh the chart with the new data
@@ -68,7 +67,6 @@ class MoodFragment : Fragment() {
         recyclerViewMoods.adapter = moodEntryAdapter
     }
 
-    // The chart, save, and load functions remain the same as before
     private fun setupChart() {
         val calendar = Calendar.getInstance()
         val sevenDaysAgo = calendar.apply { add(Calendar.DAY_OF_YEAR, -6) }.timeInMillis
