@@ -7,12 +7,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import java.util.Calendar
 
 class HabitFragment : Fragment(), HabitAdapter.OnHabitActionsListener {
 
@@ -22,6 +24,7 @@ class HabitFragment : Fragment(), HabitAdapter.OnHabitActionsListener {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var emptyStateView: LinearLayout
+    private lateinit var greetingText: TextView
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -35,15 +38,30 @@ class HabitFragment : Fragment(), HabitAdapter.OnHabitActionsListener {
 
         recyclerView = view.findViewById(R.id.recycler_view_habits)
         emptyStateView = view.findViewById(R.id.empty_state_view)
+        greetingText = view.findViewById(R.id.text_greeting)
 
+        setGreeting()
         loadHabits()
         setupRecyclerView()
         setupFab(view)
         checkEmptyState()
     }
 
+    // NEW FUNCTION to set the greeting based on the time of day
+    private fun setGreeting() {
+        val calendar = Calendar.getInstance()
+        val hour = calendar.get(Calendar.HOUR_OF_DAY)
+
+        val greeting = when (hour) {
+            in 0..11 -> "Good Morning!"
+            in 12..16 -> "Good Afternoon!"
+            in 17..23 -> "Good Evening!"
+            else -> "Hello!"
+        }
+        greetingText.text = greeting
+    }
+
     private fun setupRecyclerView() {
-        // The fragment implements the listener interface, so we pass 'this'
         habitAdapter = HabitAdapter(habitList, this)
         recyclerView.adapter = habitAdapter
     }
@@ -89,7 +107,7 @@ class HabitFragment : Fragment(), HabitAdapter.OnHabitActionsListener {
 
     private fun showEditHabitDialog(habit: Habit) {
         val editText = EditText(requireContext())
-        editText.setText(habit.name) // Pre-fill with the current name
+        editText.setText(habit.name)
 
         AlertDialog.Builder(requireContext())
             .setTitle("Edit Habit")
@@ -128,13 +146,11 @@ class HabitFragment : Fragment(), HabitAdapter.OnHabitActionsListener {
         }
     }
 
-    // --- IMPLEMENTING THE LISTENER INTERFACE FROM THE ADAPTER ---
     override fun onHabitChecked(habit: Habit, isChecked: Boolean) {
         val position = habitList.indexOf(habit)
         if (position != -1) {
             habitList[position].isCompleted = isChecked
             saveHabits()
-            // The adapter already handles redrawing the item for the strikethrough effect
         }
     }
 
