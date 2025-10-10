@@ -150,7 +150,7 @@ class SettingsFragment : Fragment() {
             when (checkedId) {
                 R.id.radio_1_hour, R.id.radio_2_hours -> {
                     val repeatInterval = if (checkedId == R.id.radio_1_hour) 1L else 2L
-                    sharedPreferences.edit().remove("test_interval_seconds").apply() // Clear test interval
+                    sharedPreferences.edit().remove("test_interval_seconds").apply()
 
                     val periodicWorkRequest = PeriodicWorkRequestBuilder<HydrationWorker>(repeatInterval, TimeUnit.HOURS).build()
                     workManager.enqueueUniquePeriodicWork(periodicWorkTag, ExistingPeriodicWorkPolicy.REPLACE, periodicWorkRequest)
@@ -163,7 +163,7 @@ class SettingsFragment : Fragment() {
                     sharedPreferences.edit().putLong("test_interval_seconds", delaySeconds).apply()
 
                     val oneTimeWorkRequest = OneTimeWorkRequestBuilder<HydrationWorker>()
-                        .setInitialDelay(delaySeconds, TimeUnit.SECONDS) // Start the first one after a delay
+                        .setInitialDelay(delaySeconds, TimeUnit.SECONDS)
                         .addTag(testWorkTag)
                         .build()
                     workManager.enqueue(oneTimeWorkRequest)

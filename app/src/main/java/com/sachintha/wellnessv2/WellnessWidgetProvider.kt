@@ -24,7 +24,6 @@ class WellnessWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetId: Int
     ) {
-        // 1. Load the habits from SharedPreferences
         val sharedPreferences = context.getSharedPreferences("WellnessAppPrefs", Context.MODE_PRIVATE)
         val gson = Gson()
         val habitsJson = sharedPreferences.getString("habits_list", null)
@@ -35,7 +34,6 @@ class WellnessWidgetProvider : AppWidgetProvider() {
             emptyList()
         }
 
-        // 2. Calculate the completion percentage
         val completedCount = habits.count { it.isCompleted }
         val totalCount = habits.size
         val percentage = if (totalCount > 0) {
@@ -44,11 +42,9 @@ class WellnessWidgetProvider : AppWidgetProvider() {
             0
         }
 
-        // 3. Create RemoteViews to update the widget's layout
         val views = RemoteViews(context.packageName, R.layout.wellness_widget)
         views.setTextViewText(R.id.widget_textview_percentage, "$percentage%")
 
-        // 4. Instruct the AppWidgetManager to update the widget
         appWidgetManager.updateAppWidget(appWidgetId, views)
     }
 }
